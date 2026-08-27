@@ -1,0 +1,63 @@
+<%- include('partials/header', { title: 'Dashboard - Fiverr Growth Copilot' }) %>
+
+<h1>Dashboard</h1>
+
+<section class="card">
+  <h2>Weekly Digest</h2>
+  <form
+    method="POST"
+    action="/digest/generate"
+    class="ai-stream-form"
+    data-stream-url="/digest/generate/stream"
+    data-target="#digest-container"
+    data-mode="replace"
+    data-kind="digest"
+    data-loading-text="Generating..."
+    data-live-label="Claude is putting your weekly digest together..."
+  >
+    <button type="submit">Generate this week's digest</button>
+  </form>
+  <div id="digest-container">
+    <% if (latestDigest) { %>
+      <%- include('partials/report-block', {
+        metaText: `Last generated: ${latestDigest.created_at}`,
+        contentMd: latestDigest.content_md,
+        noDivider: true,
+      }) %>
+    <% } else { %>
+      <p class="meta">No digest yet. Add a gig and some weekly stats, then generate one.</p>
+    <% } %>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Your Gigs</h2>
+  <% if (gigsWithLatest.length === 0) { %>
+    <p>No gigs yet. <a href="/gigs/new">Add your first gig</a>.</p>
+  <% } else { %>
+    <table class="gig-table">
+      <thead>
+        <tr>
+          <th>Title</th>
+          <th>Category</th>
+          <th>Latest Rating</th>
+          <th>Latest Response Time</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <% gigsWithLatest.forEach(({ gig, latestSnapshot }) => { %>
+          <tr>
+            <td><a href="/gigs/<%= gig.id %>"><%= gig.title %></a></td>
+            <td><%= gig.category || '-' %></td>
+            <td><%= latestSnapshot ? latestSnapshot.rating : '-' %></td>
+            <td><%= latestSnapshot ? latestSnapshot.avg_response_time_mins + ' min' : '-' %></td>
+            <td><a href="/gigs/<%= gig.id %>">View &rarr;</a></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</section>
+
+<%- include('partials/footer') %>

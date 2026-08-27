@@ -1,0 +1,12 @@
+<div class="report-block">
+  <div class="report-block-header">
+    <p class="meta"><%= metaText %></p>
+    <button type="button" class="copy-btn">Copy</button>
+  </div>
+  <% if (typeof buyerMessage !== 'undefined' && buyerMessage) { %>
+    <p><strong>Buyer said:</strong> <%= buyerMessage %></p>
+  <% } %>
+  <div class="markdown"><%- renderMarkdown(contentMd) %></div>
+  <textarea class="raw-md-source" hidden><%= contentMd %></textarea>
+</div>
+<% if (typeof noDivider === 'undefined' || !noDivider) { %><hr /><% } %>

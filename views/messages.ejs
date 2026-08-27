@@ -1,0 +1,43 @@
+<%- include('partials/header', { title: 'Message Draft Assistant' }) %>
+
+<p><a href="/">&larr; Back to dashboard</a></p>
+<h1>Message Draft Assistant</h1>
+<p class="meta">Paste a buyer's message, get a suggested reply. Nothing is sent automatically — copy the reply into Fiverr yourself.</p>
+
+<section class="card">
+  <form
+    method="POST"
+    action="/messages/draft"
+    class="ai-stream-form"
+    data-stream-url="/messages/draft/stream"
+    data-target="#message-drafts"
+    data-kind="message-draft"
+    data-loading-text="Drafting..."
+    data-live-label="Claude is drafting a reply..."
+  >
+    <label>Buyer's message <textarea name="buyer_message" rows="5" required></textarea></label>
+    <label>Tone
+      <select name="tone">
+        <option value="professional">Professional</option>
+        <option value="friendly">Friendly</option>
+        <option value="upsell">Friendly + upsell</option>
+      </select>
+    </label>
+    <button type="submit">Draft a reply</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Recent Drafts</h2>
+  <div id="message-drafts">
+    <% drafts.forEach((d) => { %>
+      <%- include('partials/report-block', {
+        metaText: `${d.created_at} · tone: ${d.tone}`,
+        buyerMessage: d.buyer_message_text,
+        contentMd: d.draft_reply,
+      }) %>
+    <% }) %>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

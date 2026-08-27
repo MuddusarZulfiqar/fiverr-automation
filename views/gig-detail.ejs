@@ -1,0 +1,159 @@
+<%- include('partials/header', { title: gig.title }) %>
+
+<p><a href="/">&larr; Back to dashboard</a></p>
+<h1><%= gig.title %></h1>
+<p class="meta">Category: <%= gig.category || '-' %> &middot; Target keywords: <%= gig.target_keywords || '-' %></p>
+
+<section class="card">
+  <h2>Current Content</h2>
+  <% if (version) { %>
+    <p><strong>Title:</strong> <%= version.title %></p>
+    <p><strong>Tags:</strong> <%= version.tags || '-' %></p>
+    <p><strong>Description:</strong></p>
+    <pre class="markdown"><%= version.description %></pre>
+    <p><strong>Pricing:</strong> <%= version.pricing_json %></p>
+    <p class="meta">Last updated: <%= version.pasted_at %> &middot; <%= versions.length %> version(s) saved</p>
+  <% } %>
+
+  <details>
+    <summary>Update gig content</summary>
+    <form method="POST" action="/gigs/<%= gig.id %>/versions">
+      <label>Title <input type="text" name="title" value="<%= version ? version.title : '' %>" required /></label>
+      <label>Description <textarea name="description" rows="8" required><%= version ? version.description : '' %></textarea></label>
+      <label>Tags (max 5 tags, 20 characters each — Fiverr's limit)
+        <input type="text" name="tags" class="tags-input" value="<%= version ? version.tags : '' %>" />
+        <small class="tags-hint meta"></small>
+      </label>
+      <div class="pricing-row">
+        <label>Basic price <input type="text" name="basic_price" /></label>
+        <label>Standard price <input type="text" name="standard_price" /></label>
+        <label>Premium price <input type="text" name="premium_price" /></label>
+      </div>
+      <button type="submit">Save New Version</button>
+    </form>
+  </details>
+</section>
+
+<section class="card">
+  <h2>Gig Image / Thumbnail</h2>
+  <p class="meta">Claude can't generate images itself, but it can look at your current thumbnail and critique it, and write a creative brief. AI image generation below is powered by OpenAI, not Claude. Uploaded/generated images are automatically included whenever you run "Analyze this gig."</p>
+
+  <div id="gig-thumb-container">
+    <% if (gig.image_path) { %>
+      <img src="<%= gig.image_path %>" alt="Current gig thumbnail" class="gig-thumb" />
+    <% } %>
+  </div>
+
+  <details>
+    <summary>Upload your own image</summary>
+    <form method="POST" action="/gigs/<%= gig.id %>/image" enctype="multipart/form-data">
+      <label><%= gig.image_path ? 'Replace image' : 'Upload your current gig thumbnail' %>
+        <input type="file" name="gig_image" accept="image/png,image/jpeg,image/webp,image/gif" required />
+      </label>
+      <button type="submit">Upload Image</button>
+    </form>
+  </details>
+
+  <form id="generate-image-form" data-gig-id="<%= gig.id %>">
+    <label>Describe the image to generate (paste in the "Exact Brief" from an image brief below, or write your own)
+      <textarea name="prompt" rows="3" placeholder="A dark, modern Fiverr gig thumbnail for a Figma-to-HTML service: left side bold white/orange text reading 'FIGMA TO HTML', right side a browser mockup showing a clean responsive website, professional and high-contrast"></textarea>
+    </label>
+    <% if (hasProfilePhoto) { %>
+      <label class="checkbox-label">
+        <input type="checkbox" name="use_profile_photo" checked />
+        Use my profile photo as a reference for any person in the image
+      </label>
+    <% } else { %>
+      <p class="meta">No profile photo on file — if your image needs a person, it'll be invented. <a href="/profile">Upload your photo</a> to fix that.</p>
+    <% } %>
+    <button type="submit">Generate Image with AI (OpenAI)</button>
+  </form>
+  <p class="meta" id="generate-image-status"></p>
+
+  <form
+    method="POST"
+    action="/gigs/<%= gig.id %>/image-brief"
+    class="ai-stream-form"
+    data-stream-url="/gigs/<%= gig.id %>/image-brief/stream"
+    data-target="#image-briefs"
+    data-kind="gig-analysis"
+    data-loading-text="Generating brief..."
+    data-live-label="Claude is writing your image creative brief..."
+  >
+    <button type="submit">Regenerate Image Brief</button>
+  </form>
+
+  <div id="image-briefs">
+    <% imageBriefs.forEach((r) => { %>
+      <%- include('partials/report-block', { metaText: r.created_at, contentMd: r.content_md }) %>
+    <% }) %>
+  </div>
+</section>
+
+<section class="card">
+  <h2>Weekly Stats</h2>
+  <form method="POST" action="/gigs/<%= gig.id %>/snapshots">
+    <label>Date <input type="date" name="date" required /></label>
+    <div class="pricing-row">
+      <label>Impressions <input type="number" name="impressions" /></label>
+      <label>Clicks <input type="number" name="clicks" /></label>
+      <label>Orders <input type="number" name="orders" /></label>
+      <label>Conversion rate % <input type="number" step="0.1" name="conversion_rate" /></label>
+    </div>
+    <div class="pricing-row">
+      <label>Avg response time (min) <input type="number" step="0.1" name="avg_response_time_mins" /></label>
+      <label>Rating <input type="number" step="0.01" name="rating" /></label>
+      <label>Order completion % <input type="number" step="0.1" name="order_completion_rate" /></label>
+      <label>On-time delivery % <input type="number" step="0.1" name="on_time_delivery_rate" /></label>
+      <label>Cancellations <input type="number" name="cancellations" /></label>
+    </div>
+    <label>Keyword search stats (one per line, "keyword: value" — rank position, result/competition count, whatever you're tracking)
+      <textarea name="keyword_positions" rows="4" placeholder="logo design: 12&#10;responsive html css: 89,000+&#10;figma to react: 14,000+"></textarea>
+    </label>
+    <button type="submit">Save Weekly Snapshot</button>
+  </form>
+
+  <% if (snapshots.length) { %>
+    <table class="gig-table">
+      <thead>
+        <tr><th>Date</th><th>Impressions</th><th>Clicks</th><th>Orders</th><th>Conv %</th><th>Response (min)</th><th>Rating</th></tr>
+      </thead>
+      <tbody>
+        <% snapshots.forEach((s) => { %>
+          <tr>
+            <td><%= s.date %></td>
+            <td><%= s.impressions ?? '-' %></td>
+            <td><%= s.clicks ?? '-' %></td>
+            <td><%= s.orders ?? '-' %></td>
+            <td><%= s.conversion_rate ?? '-' %></td>
+            <td><%= s.avg_response_time_mins ?? '-' %></td>
+            <td><%= s.rating ?? '-' %></td>
+          </tr>
+        <% }) %>
+      </tbody>
+    </table>
+  <% } %>
+</section>
+
+<section class="card">
+  <h2>AI Analysis</h2>
+  <form
+    method="POST"
+    action="/gigs/<%= gig.id %>/analyze"
+    class="ai-stream-form"
+    data-stream-url="/gigs/<%= gig.id %>/analyze/stream"
+    data-target="#gig-reports"
+    data-kind="gig-analysis"
+    data-loading-text="Analyzing..."
+    data-live-label="Claude is analyzing your gig..."
+  >
+    <button type="submit">Analyze this gig</button>
+  </form>
+  <div id="gig-reports">
+    <% reports.forEach((r) => { %>
+      <%- include('partials/report-block', { metaText: r.created_at, contentMd: r.content_md }) %>
+    <% }) %>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

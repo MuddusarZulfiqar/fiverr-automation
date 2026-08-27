@@ -1,0 +1,31 @@
+<%- include('partials/header', { title: 'Success Score Coach' }) %>
+
+<p><a href="/">&larr; Back to dashboard</a></p>
+<h1>Success Score Coach</h1>
+
+<section class="card">
+  <% if (!hasGigs) { %>
+    <p>Add a gig with some weekly stats first, then run an analysis.</p>
+  <% } else { %>
+    <form
+      method="POST"
+      action="/success-score/analyze"
+      class="ai-stream-form"
+      data-stream-url="/success-score/analyze/stream"
+      data-target="#score-reports"
+      data-kind="success-score"
+      data-loading-text="Analyzing..."
+      data-live-label="Claude is reviewing your Success Score..."
+    >
+      <button type="submit">Analyze my Success Score</button>
+    </form>
+  <% } %>
+
+  <div id="score-reports">
+    <% reports.forEach((r) => { %>
+      <%- include('partials/report-block', { metaText: r.created_at, contentMd: r.content_md }) %>
+    <% }) %>
+  </div>
+</section>
+
+<%- include('partials/footer') %>

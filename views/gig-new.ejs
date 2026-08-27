@@ -1,0 +1,35 @@
+<%- include('partials/header', { title: 'Add Gig' }) %>
+
+<h1>Add a Gig</h1>
+
+<section class="card">
+  <h2>Paste gig content</h2>
+  <form method="POST" action="/gigs">
+    <label>Title <input type="text" name="title" required /></label>
+    <label>Category <input type="text" name="category" /></label>
+    <label>Gig URL <input type="url" name="url" /></label>
+    <label>Target keywords (comma separated) <input type="text" name="target_keywords" /></label>
+    <label>Description <textarea name="description" rows="8" required></textarea></label>
+    <label>Tags (comma separated, max 5 tags, 20 characters each — Fiverr's limit)
+      <input type="text" name="tags" class="tags-input" placeholder="logo design, minimalist logo, branding" />
+      <small class="tags-hint meta"></small>
+    </label>
+    <div class="pricing-row">
+      <label>Basic price <input type="text" name="basic_price" /></label>
+      <label>Standard price <input type="text" name="standard_price" /></label>
+      <label>Premium price <input type="text" name="premium_price" /></label>
+    </div>
+    <button type="submit">Save Gig</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Or import multiple gigs via CSV</h2>
+  <p class="meta">Columns: title, category, url, target_keywords, description, tags, basic_price, standard_price, premium_price</p>
+  <form method="POST" action="/gigs/import" enctype="multipart/form-data">
+    <input type="file" name="csv" accept=".csv" required />
+    <button type="submit">Import CSV</button>
+  </form>
+</section>
+
+<%- include('partials/footer') %>

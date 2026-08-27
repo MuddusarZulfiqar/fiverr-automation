@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= typeof title !== 'undefined' ? title : 'Fiverr Growth Copilot' %></title>
+  <link rel="stylesheet" href="/style.css" />
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a href="/" class="sidebar-brand">
+        <span class="brand-mark">FG</span>
+        <span class="brand-text">Fiverr Growth<br />Copilot</span>
+      </a>
+
+      <nav class="sidebar-nav">
+        <a href="/" class="nav-link" data-nav-exact="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+          <span>Dashboard</span>
+        </a>
+        <a href="/gigs/new" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg>
+          <span>Add Gig</span>
+        </a>
+        <a href="/success-score" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+          <span>Success Score</span>
+        </a>
+        <a href="/messages" class="nav-link">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+          <span>Message Drafts</span>
+        </a>
+      </nav>
+
+      <a href="/profile" class="sidebar-profile">
+        <span class="avatar avatar-sm">
+          <% if (typeof profile !== 'undefined' && profile && profile.imagePath) { %>
+            <img src="<%= profile.imagePath %>" alt="" />
+          <% } else { %>
+            <span class="avatar-initials"><%= (typeof profile !== 'undefined' && profile) ? ((profile.firstName || '?')[0] + (profile.lastName ? profile.lastName[0] : '')) : '?' %></span>
+          <% } %>
+        </span>
+        <span class="sidebar-profile-text">
+          <span class="sidebar-profile-name">
+            <% if (typeof profile !== 'undefined' && profile && (profile.firstName || profile.lastName)) { %>
+              <%= [profile.firstName, profile.lastName].filter(Boolean).join(' ') %>
+            <% } else { %>
+              Set up profile
+            <% } %>
+          </span>
+          <span class="sidebar-profile-sub">View profile</span>
+        </span>
+      </a>
+    </aside>
+
+    <div class="app-content">
+      <main class="container">
+        <% if (typeof error !== 'undefined' && error) { %>
+          <div class="error-banner"><%= error %></div>
+        <% } %>

@@ -1,0 +1,32 @@
+<%- include('partials/header', { title: 'Profile' }) %>
+
+<p><a href="/">&larr; Back to dashboard</a></p>
+<h1>Profile</h1>
+<p class="meta">Your name and photo are used across the app — including as a reference when generating gig thumbnail images with AI, so a person in the image is based on your real photo instead of an invented one.</p>
+
+<section class="card">
+  <form method="POST" action="/profile" enctype="multipart/form-data" class="profile-form">
+    <div class="profile-form-photo">
+      <span class="avatar avatar-lg">
+        <% if (imagePath) { %>
+          <img src="<%= imagePath %>" alt="Your profile photo" id="profile-avatar-preview" />
+        <% } else { %>
+          <span class="avatar-initials" id="profile-avatar-preview"><%= ((firstName || '?')[0] || '?') + (lastName ? lastName[0] : '') %></span>
+        <% } %>
+      </span>
+      <label class="profile-photo-input">
+        <%= imagePath ? 'Replace photo' : 'Upload photo' %>
+        <input type="file" name="profile_image" accept="image/png,image/jpeg,image/webp,image/gif" />
+      </label>
+    </div>
+
+    <div class="pricing-row">
+      <label>First name <input type="text" name="first_name" value="<%= firstName || '' %>" placeholder="Alex" /></label>
+      <label>Last name <input type="text" name="last_name" value="<%= lastName || '' %>" placeholder="Morgan" /></label>
+    </div>
+
+    <button type="submit">Save Profile</button>
+  </form>
+</section>
+
+<%- include('partials/footer') %>
